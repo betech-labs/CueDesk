@@ -1,0 +1,112 @@
+<Window x:Class="CueDesk.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="CueDesk  ·  Windows workspace"
+        Background="{StaticResource Canvas}" Foreground="{StaticResource Ink}" FontSize="14"
+        FontFamily="Segoe UI" Width="1100" MinWidth="890" Height="818" MinHeight="600"
+        WindowStartupLocation="CenterScreen" PreviewKeyDown="OnKey">
+    <DockPanel Margin="24,18">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+            <Button DockPanel.Dock="Right" Content="API settings" Click="SettingsClick" Margin="8,0,0,0"/>
+            <TextBlock DockPanel.Dock="Right" Name="ProviderLabel" Foreground="{StaticResource Soft}" VerticalAlignment="Center" MaxWidth="165" TextTrimming="CharacterEllipsis"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox Name="ToggleAI" Content="AI" ToolTip="Allow AI requests and model listing" Click="ToggleAIClick" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <CheckBox Name="ToggleLocal" Content="Desktop" Click="ToggleLocalClick" ToolTip="Allow opening built-in apps and arranging windows" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Button Name="AllModes" Content="Pause all" Click="ToggleAllClick"/>
+                <Button Name="Tests" Content="Self-test" Click="CheckClick"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Border Background="{StaticResource Mint}" CornerRadius="10" Width="38">
+                    <Path Stroke="{StaticResource Canvas}" StrokeThickness="3" Data="M0,0 L7,7 L0,14 M9,14 L17,14" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Border>
+                <TextBlock FontSize="23" FontWeight="SemiBold" Margin="12,0" VerticalAlignment="Center">CueDesk</TextBlock>
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <TextBlock Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,0,10,0">Partners</TextBlock>
+                <Button Content="BestAPI ↗" Click="LinkClick" Tag="bestapi" ToolTip="Compare AI model prices"/>
+                <Button Content="Yesir ↗" Click="LinkClick" Tag="yesir" ToolTip="Plan campaigns and track conversions"/>
+                <Button Content="Fugue ↗" Click="LinkClick" Tag="fugue" ToolTip="Deploy your apps" Margin="0"/>
+            </StackPanel>
+            <TextBlock Name="Status" Foreground="{StaticResource Mint}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+        <ScrollViewer Name="Viewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Height="{Binding ActualHeight, ElementName=Viewport}" MinHeight="604" Margin="0,0,4,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.04*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="14"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock FontWeight="SemiBold" FontSize="20">What do you want to do?</TextBlock>
+                        <TextBlock Style="{StaticResource Hint}">Try an offline example or send a brief to your model.</TextBlock>
+                        <TextBox x:Name="Brief" MaxLength="6000" Height="68" AcceptsReturn="True" AutomationProperties.Name="Task description">Plan a writing session with Notepad and a checklist.</TextBox>
+                        <WrapPanel Margin="0,12,0,10">
+                            <Button Style="{StaticResource Primary}" Content="Plan with AI" Click="PlanClick" Name="Generate"/>
+                            <Button Content="Import JSON" Click="ImportClick"/>
+                            <Button Content="Stop · Esc" Click="StopClick"/>
+                        </WrapPanel>
+                        <WrapPanel>
+                            <Button Content="Writing" Click="Example" Tag="writing"/>
+                            <Button Content="Split view" Click="Example" Tag="tile"/>
+                            <Button Content="X draft" Click="Example" Tag="draft"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top">
+                            <TextBlock DockPanel.Dock="Right" Name="Count" Foreground="{StaticResource Mint}" VerticalAlignment="Center"/>
+                            <TextBlock FontSize="18" FontWeight="SemiBold">Review steps</TextBlock>
+                        </DockPanel>
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <Button Style="{StaticResource Primary}" Name="Run" Content="Run next" Click="RunClick"/>
+                            <Button Name="Skip" Content="Skip" Click="SkipClick"/>
+                            <Button Name="Restore" IsEnabled="False" Content="Undo layout" Click="UndoClick"/>
+                        </WrapPanel>
+                        <StackPanel Name="WindowsPicker" DockPanel.Dock="Bottom" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource Hint}">Select two restored windows. Titles stay on this PC.</TextBlock>
+                            <ComboBox Name="LeftWindow" Padding="5" AutomationProperties.Name="Left window"/>
+                            <ComboBox Name="RightWindow" Margin="0,4" Padding="5" AutomationProperties.Name="Right window"/>
+                            <Button Content="Refresh windows" Click="RefreshClick" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,9,0,0" MinHeight="48">
+                            <StackPanel Name="QueuePanel"/>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Grid.Column="2" Grid.RowSpan="3">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" FontSize="20">Draft studio</TextBlock>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}">Review and edit locally. Publishing stays in your hands.</TextBlock>
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                            <Button Content="Export Markdown" Click="ExportClick"/>
+                            <Button Content="Open X ↗" Click="LinkClick" Tag="x"/>
+                            <Button Content="History" Click="HistoryClick"/>
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Name="DraftAdvice" Foreground="{StaticResource Mint}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="1.15*"/>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <DockPanel Margin="0,4,0,8">
+                                <Button DockPanel.Dock="Right" Content="Copy post" Tag="post" Click="CopyClick" Margin="0" Padding="10,4"/>
+                                <TextBlock VerticalAlignment="Center">Main post</TextBlock>
+                            </DockPanel>
+                            <TextBox Name="Post" TextChanged="DraftChanged" Grid.Row="1" AcceptsReturn="True" AutomationProperties.Name="Main post"/>
+                            <DockPanel Grid.Row="2" Margin="0,11,0,8">
+                                <Button DockPanel.Dock="Right" Content="Copy reply" Tag="reply" Click="CopyClick" Margin="0" Padding="10,4"/>
+                                <TextBlock VerticalAlignment="Center">First reply</TextBlock>
+                            </DockPanel>
+                            <TextBox Name="Reply" TextChanged="DraftChanged" Grid.Row="3" AcceptsReturn="True" AutomationProperties.Name="First reply"/>
+                            <DockPanel Grid.Row="4" Margin="0,11,0,8">
+                                <Button DockPanel.Dock="Right" Content="Copy notes" Click="CopyClick" Margin="0" Padding="10,4"/>
+                                <TextBlock VerticalAlignment="Center">Scratchpad</TextBlock>
+                            </DockPanel>
+                            <TextBox Name="Notes" Grid.Row="5" AcceptsReturn="True" AutomationProperties.Name="Scratchpad"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
