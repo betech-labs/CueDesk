@@ -14,17 +14,24 @@ jobs:
   check:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - shell: pwsh
+      - name: Select .NET 10 for this build
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"10.0.100","rollForward":"latestFeature","allowPrerelease":false}}' | Set-Content -Encoding utf8NoBOM global.json
+          dotnet --list-sdks
+          dotnet --version
+      - name: Test and package CueDesk
+        shell: pwsh
         env:
           PORTABLE: ${{ inputs.portable }}
         run: ./package.ps1 -SelfContained:($env:PORTABLE -eq 'true')
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: CueDesk-win-x64
           if-no-files-found: error
