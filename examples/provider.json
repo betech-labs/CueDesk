@@ -1,0 +1,5 @@
+{
+  "base_url": "https://bestapi.fugue.pro/v1",
+  "model": "<choose a chat model in API settings>",
+  "key": "<enter only in the desktop app>"
+}
