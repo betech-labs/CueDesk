@@ -1,0 +1,7 @@
+[
+  {"action":"documents"},
+  {"action":"pictures"},
+  {"action":"note","text":"Check the release name, link, screenshot and alt text before publishing."},
+  {"action":"post","text":"I wanted an AI workspace where I could see every step before anything ran. So I built one for Windows. Try the offline examples first. Link in the first reply."},
+  {"action":"reply","text":"[Paste your tracked link here]\n\nThe Writing and Split view examples work without an API key."}
+]
