@@ -1,0 +1,33 @@
+name: Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      portable:
+        description: Include the .NET 10 runtime in the ZIP
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - shell: pwsh
+        env:
+          PORTABLE: ${{ inputs.portable }}
+        run: ./package.ps1 -SelfContained:($env:PORTABLE -eq 'true')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CueDesk-win-x64
+          if-no-files-found: error
+          path: |
+            dist/CueDesk-*.zip
+            dist/CueDesk-*.zip.sha256
