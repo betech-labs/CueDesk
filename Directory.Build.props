@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Allow existing SDK 9 workstations to run checks offline. CI uses .NET 10 LTS. -->
+    <TargetFramework Condition="'$(MSBuildVersion)' &lt; '18.0'">net9.0-windows</TargetFramework>
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+</Project>
