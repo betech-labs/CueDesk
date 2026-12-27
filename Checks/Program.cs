@@ -31,7 +31,7 @@ internal sealed class Fake : HttpMessageHandler
     }
 }
 
-internal static class Program
+internal static partial class Program
 {
     static int total;
     static void Expect(bool ok, string label)
@@ -185,6 +185,7 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args is ["--fixture"]) return RunFixture();
         try { RunTests(args); return 0; }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
     }
@@ -228,6 +229,7 @@ internal static class Program
         var app = new App();
         app.InitializeComponent();
         var w = new MainWindow(false);
+        CheckPreviews(args.Contains("--check-compositor"));
         CheckActivity(w,args.Contains("--preview"));
         var settings = new Settings(secret, "example-value");
         settings.Endpoint.Text = "https://second.invalid";
@@ -278,6 +280,12 @@ internal static class Program
         if (args.Contains("--preview"))
         {
             Directory.CreateDirectory("dist");
+            w.Brief.Text = "Help me put together a short demo of CueDesk for Windows.";
+            w.Post.Text = "The build is still running. You could check it again, or keep a tiny live preview next to your editor.\n\nWe built CueDesk for Windows. Link in the first reply.";
+            w.Reply.Text = "https://github.com/betech-labs/CueDesk\n\nMIT licensed. No API key needed for the offline tools.";
+            w.Notes.Text = "Demo: pick a window, pin the preview, then press Esc to stop.";
+            w.LoadPlan(File.ReadAllText("examples/preview.json"),PlanOrigin.Import);
+            area.UpdateLayout();
             var bmp = new RenderTargetBitmap(1080,760,96,96,PixelFormats.Pbgra32);
             var visual = new DrawingVisual();
             using (var ctx = visual.RenderOpen())
@@ -290,6 +298,7 @@ internal static class Program
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(bmp));
             enc.Save(output);
+            w.ShowExample("writing");
         }
         var activity = ActivityLog.Format(w.Session.Entries);
         Expect(!activity.Contains(w.Post.Text) && !activity.Contains(w.Brief.Text) &&
