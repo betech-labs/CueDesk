@@ -1,17 +1,27 @@
 # CueDesk
 
-**A reviewable Windows workspace for AI plans, window layouts and launch drafts.**
+**Keep a window in sight while you work. See where each AI step came from before it runs.**
 
-Start with a writing checklist, arrange two windows, or turn a short brief into a post and a first reply. Desktop steps wait for your approval. Try it without an account.
+CueDesk is an MIT-licensed Windows app. Pin a read-only preview of a build or a dashboard above your editor, arrange two windows, or prepare a post and first reply. The desktop tools work offline without an account or API key.
 
-[中文上手](README.zh-CN.md) · [Example plan](examples/launch.json) · [Yesir campaign design · 中文](docs/publishing.md) · [MIT](LICENSE)
+[Windows builds](https://github.com/betech-labs/CueDesk/releases) · [中文上手](README.zh-CN.md) · [Try a plan](examples/launch.json) · [Campaign guide · 中文](docs/publishing.md) · [MIT](LICENSE)
 
-![CueDesk with a two-step plan and an editable launch draft](docs/preview.png)
+![CueDesk showing where an imported plan came from, three review steps and an editable post and reply](docs/preview.png)
+
+### A 30-second demo
+
+Open an app you have permission to preview. In CueDesk, choose **Preview**, select the window and click **Start preview**. Resize the preview or select **Keep on top**. Press **Esc** in the preview to disconnect. Turning off **Desktop** or choosing **Pause all** closes the preview. Starting again takes a new selection.
+
+To try the checklist in the screenshot, choose **Import JSON** and open [examples/preview.json](examples/preview.json). It adds instructions to your scratchpad one step at a time. You control the live preview separately.
+
+Windows draws the preview locally. CueDesk does not record frames, forward clicks or send window titles to a model. Only eligible main windows are listed. Protected, minimized, hidden or unverifiable sources are excluded. If a source becomes unavailable, the preview stops. A plan cannot request a preview.
+
+**Optional tools for a launch** · [Deploy your product with Fugue](https://fugue.pro/) · [Compare models on BestAPI](https://bestapi.fugue.pro/models) · [Measure a campaign with Yesir](https://yesir.fugue.pro/components/leads)
 
 ### Quick start
 
 1. On Windows x64, install the [Microsoft .NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) if needed. Keep all extracted files together and launch **CueDesk.exe**. Preview builds are unsigned. You can also build from source.
-2. Choose **X draft**, then **Add to draft** twice. Replace the placeholder with your link, edit both sections and export Markdown. **Open X** opens the home page in your browser. You decide what to publish.
+2. Choose **X draft**, then **Add to draft** twice. Replace the placeholder with your link, edit both sections and export Markdown. **Open X** opens the home page in your browser. You decide what to publish. The review queue and session history label each plan as **Offline example**, **Imported JSON** or **AI plan**.
 3. Try **Split view**. Select two different windows in restored mode, then run the step. **Undo layout** restores the last pair. Only the main window of each process is listed. Some apps impose minimum sizes.
 4. For AI plans, open **API settings**. Enter your own key, select **Load models** and pick a chat model, or type its ID. Click **Save**. Enter a task and choose **Plan with AI**. Check the provider and expected cost before confirming.
 
@@ -38,14 +48,14 @@ Turning AI off cancels planning and disables the model list. Desktop controls bu
 ### Featured services · promotion
 
 - [BestAPI](https://bestapi.fugue.pro/) is the default model endpoint at `https://bestapi.fugue.pro/v1`. Its team highlights low pricing, a focus on privacy and technical measures to reduce quality degradation associated with relying on one account. These are provider claims. Check [current prices](https://bestapi.fugue.pro/models) and your data requirements. You can choose a different HTTPS provider supporting Chat Completions.
-- [Yesir](https://yesir.fugue.pro/) helps plan acquisition campaigns and measure conversions. Paste a Yesir short link into the first reply to track visits.
+- [Yesir](https://yesir.fugue.pro/) helps plan acquisition campaigns and measure conversions. Use a separate link for each channel. A link records clicks. Signups, activations and purchases require additional event data from your product.
 - [Fugue](https://fugue.pro/) hosts apps and web services. Use it to deploy the product you are sharing.
 
 These links are optional. They open only when selected. CueDesk never appends ads to user content.
 
 ### Data and permissions
 
-- Offline examples and JSON import need no API key. Actions are limited to Calculator, Notepad, Documents, Pictures, tiling two chosen windows and adding local text. There is no shell, remote listener, automatic posting or general-purpose input control.
+- Offline examples and JSON import need no API key. Plan actions are limited to Calculator, Notepad, Documents, Pictures, tiling two chosen windows and adding local text. There is no shell, remote listener, automatic posting or general-purpose input control.
 - A model request sends the selected model ID, planning instructions and your brief to the chosen provider with your key. Model listing sends a separate authenticated GET. Changing the URL clears the key. Runtime redirects are disabled. Review the hostname before entering a key. No paid model is preselected.
 - API keys are session-only unless you enable Windows user-bound protection (DPAPI). Endpoint and model preferences live in `%LOCALAPPDATA%\CueDesk\provider.json`. Remove the saved key by clearing the field and saving. Other processes running as you may still access your data.
 - Interactive drafts and history stay in memory until export or copy. The `--prepare` command writes a plain JSON file to your chosen destination. Check clipboard synchronization before copying private content. No desktop screenshots or window titles go to the model. Stop cancels pending steps and requests. It cannot retract data already sent or charges already incurred.
@@ -57,6 +67,7 @@ Use PowerShell on Windows with .NET 10 SDK. No third-party runtime libraries are
 
 ```powershell
 dotnet run --project Checks -c Release
+dotnet run --project Checks -c Release -- --check-compositor  # optional on an interactive Windows desktop
 dotnet run --project CueDesk -c Release
 ./package.ps1
 ./package.ps1 -Offline        # local package source only
@@ -64,3 +75,5 @@ dotnet run --project CueDesk -c Release
 ```
 
 Tests exercise the WPF views off-screen, the queue, Windows key protection and a fake HTTP provider. They do not call paid services, publish posts or move your windows. CI builds a framework-dependent x64 ZIP. See [provider settings](examples/provider.json) for a reference. It is not a task file.
+
+The optional compositor check uses disposable windows owned by the test, including a second process and a fixture that turns on Windows capture protection. It tests that protected windows are refused. Run it in an interactive desktop session.
