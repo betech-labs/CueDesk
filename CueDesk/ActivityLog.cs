@@ -3,7 +3,9 @@ using System.Globalization;
 
 namespace CueDesk;
 
-internal enum ActivityKind { State, Step, Check, Warning }
+internal enum ActivityKind { State, Step, Check, Warning, Preview }
+
+internal enum PlanOrigin { Example, Import, Model }
 
 // Only application-defined messages. Never forward form input, window titles or exception text.
 internal sealed record ActivityEntry(long Number, DateTimeOffset At, ActivityKind Kind, string Message)

@@ -55,6 +55,7 @@ internal sealed class Tray : IDisposable
         menu.Items.Add(new Forms.ToolStripSeparator());
         ai = Add("AI requests", owner.TogglePlanning);
         desktop = Add("Desktop actions", owner.ToggleDesktop);
+        Add("Window preview", owner.ShowPreview);
         all = Add("Pause all",owner.ToggleAll);
         menu.Items.Add(new Forms.ToolStripSeparator());
         Add("Self-test",owner.ToggleDiagnostics);
@@ -88,6 +89,25 @@ public partial class MainWindow
     internal Features Mode { get; private set; } = new(true, true);
     Tray? tray;
     ActivityWindow? diagnostics;
+    PreviewWindow? preview;
+    internal PreviewWindow? CurrentPreview => preview;
+
+    void PreviewClick(object sender, RoutedEventArgs e) => ShowPreview();
+    internal void ShowPreview()
+    {
+        ShowDesk();
+        if (!Mode.Desktop) { Tell("Enable Desktop for window previews."); return; }
+        if (preview == null)
+        {
+            var display = new WindowsPreviewDisplay();
+            preview = new PreviewWindow(events, display, () => Desktop.Windows()
+                .Where(window => display.Check(window) == PreviewAccess.Allowed).ToArray()) { Owner = this };
+            preview.Closed += (_, _) => { preview = null; };
+            preview.Show();
+        }
+        if (preview.WindowState == WindowState.Minimized) preview.WindowState = WindowState.Normal;
+        preview.Activate();
+    }
     internal string CheckReport()
     {
         static string Test(Func<bool> check)
@@ -105,6 +125,8 @@ public partial class MainWindow
 
     void SetupControls(bool live)
     {
+        StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) preview?.Stop(); };
+        Closed += (_, _) => preview?.Stop();
         if (live)
         {
             Loaded += (_, _) =>
@@ -130,6 +152,7 @@ public partial class MainWindow
     internal void ChangeMode(Features next)
     {
         Mode = next;
+        if (!next.Desktop) preview?.Close();
         if (!Mode.Planning && pending != null)
         {
             pending.Cancel();
@@ -146,6 +169,7 @@ public partial class MainWindow
         ToggleLocal.IsChecked = Mode.Desktop;
         AllModes.Content = Mode.Count == 0 ? "Enable all" : "Pause all";
         Generate.IsEnabled = Mode.Planning && pending == null;
+        OpenPreview.IsEnabled = Mode.Desktop;
         Restore.IsEnabled = Mode.Desktop && undo != null;
         tray?.Refresh(Mode);
         diagnostics?.Refresh();

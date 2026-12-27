@@ -9,7 +9,7 @@
             <TextBlock DockPanel.Dock="Right" Name="ProviderLabel" Foreground="{StaticResource Soft}" VerticalAlignment="Center" MaxWidth="165" TextTrimming="CharacterEllipsis"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <CheckBox Name="ToggleAI" Content="AI" ToolTip="Allow AI requests and model listing" Click="ToggleAIClick" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <CheckBox Name="ToggleLocal" Content="Desktop" Click="ToggleLocalClick" ToolTip="Allow opening built-in apps and arranging windows" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <CheckBox Name="ToggleLocal" Content="Desktop" Click="ToggleLocalClick" ToolTip="Allow built-in launches, window layouts and local previews" Foreground="{StaticResource Ink}" VerticalAlignment="Center" Margin="0,0,12,0"/>
                 <Button Name="AllModes" Content="Pause all" Click="ToggleAllClick"/>
                 <Button Name="Tests" Content="Self-test" Click="CheckClick"/>
             </StackPanel>
@@ -22,10 +22,10 @@
         </DockPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <TextBlock Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,0,10,0">Partners</TextBlock>
-                <Button Content="BestAPI ↗" Click="LinkClick" Tag="bestapi" ToolTip="Compare AI model prices"/>
-                <Button Content="Yesir ↗" Click="LinkClick" Tag="yesir" ToolTip="Plan campaigns and track conversions"/>
-                <Button Content="Fugue ↗" Click="LinkClick" Tag="fugue" ToolTip="Deploy your apps" Margin="0"/>
+                <TextBlock Foreground="{StaticResource Soft}" VerticalAlignment="Center" Margin="0,0,10,0">Featured</TextBlock>
+                <Button Name="BestApiLink" Content="BestAPI ↗" Click="LinkClick" Tag="bestapi" ToolTip="Compare AI model prices"/>
+                <Button Name="YesirLink" Content="Yesir ↗" Click="LinkClick" Tag="yesir" ToolTip="Plan campaigns and track conversions"/>
+                <Button Name="FugueLink" Content="Fugue ↗" Click="LinkClick" Tag="fugue" ToolTip="Deploy your apps" Margin="0"/>
             </StackPanel>
             <TextBlock Name="Status" Foreground="{StaticResource Mint}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite"/>
         </DockPanel>
@@ -44,9 +44,10 @@
                             <Button Content="Stop · Esc" Click="StopClick"/>
                         </WrapPanel>
                         <WrapPanel>
-                            <Button Content="Writing" Click="Example" Tag="writing"/>
-                            <Button Content="Split view" Click="Example" Tag="tile"/>
-                            <Button Content="X draft" Click="Example" Tag="draft"/>
+                            <Button Content="Writing" Click="Example" Tag="writing" Padding="11,9"/>
+                            <Button Content="Split view" Click="Example" Tag="tile" Padding="11,9"/>
+                            <Button Content="X draft" Click="Example" Tag="draft" Padding="11,9"/>
+                            <Button Name="OpenPreview" Content="Preview" Click="PreviewClick" Margin="0" Padding="11,9" ToolTip="Open a read-only window preview" AutomationProperties.Name="Window preview"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -54,8 +55,9 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top">
                             <TextBlock DockPanel.Dock="Right" Name="Count" Foreground="{StaticResource Mint}" VerticalAlignment="Center"/>
-                            <TextBlock FontSize="18" FontWeight="SemiBold">Review steps</TextBlock>
+                            <TextBlock FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center">Review steps</TextBlock>
                         </DockPanel>
+                        <TextBlock Name="SourceBadge" DockPanel.Dock="Top" Margin="0,6,0,0" FontSize="13" Foreground="{StaticResource Soft}" Visibility="Collapsed"/>
                         <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
                             <Button Style="{StaticResource Primary}" Name="Run" Content="Run next" Click="RunClick"/>
                             <Button Name="Skip" Content="Skip" Click="SkipClick"/>

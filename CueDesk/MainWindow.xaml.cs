@@ -10,6 +10,14 @@ namespace CueDesk;
 public partial class MainWindow : Window
 {
     readonly ReviewQueue queue = new();
+    PlanOrigin origin;
+    string OriginLabel => origin switch
+    {
+        PlanOrigin.Model => "AI plan",
+        PlanOrigin.Import => "Imported JSON",
+        PlanOrigin.Example => "Offline example",
+        _ => throw new InvalidOperationException()
+    };
     readonly ActivityLog events = new();
     internal ActivityLog Session => events;
     Profile profile = new(Provider.DefaultUrl, "", "");
@@ -65,6 +73,7 @@ public partial class MainWindow : Window
     void StopClick(object sender, RoutedEventArgs e) => StopPending();
     internal void StopPending()
     {
+        preview?.Stop();
         Cancel();
         Tell("Stopped. Existing drafts and completed actions were kept.");
     }
@@ -108,7 +117,7 @@ public partial class MainWindow : Window
         try
         {
             var raw = await Provider.Request(profile.Url, key, profile.Model, brief, request.Token);
-            if (pending == request) LoadPlan(raw);
+            if (pending == request) LoadPlan(raw, PlanOrigin.Model);
         }
         catch (InvalidDataException ex) { if (pending == request) Tell(ex.Message, ActivityKind.Warning, "Provider request rejected."); }
         catch (Exception) { if (pending == request) Tell("Model request failed. Check connection, provider and model."); }
@@ -118,9 +127,14 @@ public partial class MainWindow : Window
         }
     }
 
-    void LoadPlan(string raw)
+    internal void LoadPlan(string raw, PlanOrigin source)
     {
-        try { queue.Load(raw); Tell("Review each step before running it."); }
+        try
+        {
+            queue.Load(raw);
+            origin = source;
+            Tell($"{OriginLabel} · Review each step before running it.");
+        }
         catch (Exception) { Tell("Invalid or unsupported plan. No action was run.", ActivityKind.Warning); }
         RenderQueue();
     }
@@ -135,7 +149,7 @@ public partial class MainWindow : Window
             using var file = File.OpenRead(dialog.FileName);
             if (file.Length > 256000) throw new InvalidDataException();
             using var reader = new StreamReader(file);
-            LoadPlan(reader.ReadToEnd());
+            LoadPlan(reader.ReadToEnd(), PlanOrigin.Import);
         }
         catch (Exception) { Tell("Could not open that plan. Choose a small UTF-8 JSON file."); }
     }
@@ -154,13 +168,15 @@ public partial class MainWindow : Window
             _ => """
                 [{"action":"notepad"},{"action":"note","text":"1. Who is this for?\n2. What problem did you solve?\n3. Show one concrete example.\n4. Give the reader one next step."}]
                 """
-        });
+        }, PlanOrigin.Example);
     }
 
     void RenderQueue()
     {
         QueuePanel.Children.Clear();
         var next = queue.Next;
+        SourceBadge.Visibility = queue.Steps.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        SourceBadge.Text = queue.Steps.Length == 0 ? "" : $"Source · {OriginLabel}";
         Skip.IsEnabled = next != null;
         Run.IsEnabled = Mode.Allows(next);
         Count.Text = queue.Steps.Length == 0 ? "Idle" : $"{queue.Position} / {queue.Steps.Length} reviewed";
@@ -221,7 +237,7 @@ public partial class MainWindow : Window
                     default: Process.Start(Desktop.LaunchInfo(step.Action))?.Dispose(); break;
                 }
             });
-            Tell($"Completed · {label}", ActivityKind.Step);
+            Tell($"Completed · {label}", ActivityKind.Step, $"{OriginLabel} · Approved and completed · {label}");
             RenderQueue();
         }
         catch (InvalidDataException ex) { Tell(ex.Message, ActivityKind.Warning, "Desktop action unavailable."); }
@@ -230,7 +246,7 @@ public partial class MainWindow : Window
 
     void SkipClick(object sender, RoutedEventArgs e)
     {
-        queue.Advance(step => Tell("Skipped · " + step.Label, ActivityKind.Step));
+        queue.Advance(step => Tell($"{OriginLabel} · Skipped · {step.Label}", ActivityKind.Step));
         RenderQueue();
     }
 
@@ -277,16 +293,18 @@ public partial class MainWindow : Window
 
     void LinkClick(object sender, RoutedEventArgs e) => Visit((string)((Button)sender).Tag);
 
+    internal static string ServiceUrl(string name) => name switch
+    {
+        "bestapi" => "https://bestapi.fugue.pro/",
+        "yesir" => "https://yesir.fugue.pro/",
+        "fugue" => "https://fugue.pro/",
+        "x" => "https://x.com/",
+        _ => throw new ArgumentException()
+    };
+
     internal static void Visit(string name)
     {
-        var url = name switch
-        {
-            "bestapi" => "https://bestapi.fugue.pro/",
-            "yesir" => "https://yesir.fugue.pro/",
-            "fugue" => "https://fugue.pro/",
-            "x" => "https://x.com/",
-            _ => throw new ArgumentException()
-        };
+        string url = ServiceUrl(name);
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
         catch (Exception) { MessageBox.Show("Unable to open the default browser."); }
     }
